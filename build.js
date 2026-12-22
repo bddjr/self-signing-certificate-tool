@@ -66,7 +66,8 @@ async function licenses() {
 	return `${[...notices, terms, ...separate].join('\n\n')}\n`
 }
 
-const typecheck = spawnSync(process.execPath, [resolve('typescript/bin/tsc'), '--project', join(root, 'tsconfig.json')], {
+const tsc = join(dirname(resolve('typescript/package.json')), 'bin', 'tsc')
+const typecheck = spawnSync(process.execPath, [tsc, '--project', join(root, 'tsconfig.json')], {
 	stdio: 'inherit'
 })
 if (typecheck.error) throw typecheck.error
