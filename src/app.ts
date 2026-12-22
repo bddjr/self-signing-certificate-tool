@@ -182,7 +182,7 @@ for (const form of [caForm, serverForm]) {
     const duration = field<HTMLInputElement>(form, 'duration')
     const validityUnit = field<HTMLSelectElement>(form, 'validity-unit')
     const amounts: Record<ValidityUnit, string> = form === caForm
-        ? { days: duration.defaultValue, months: '130', years: '10' }
+        ? { days: '3650', months: '120', years: duration.defaultValue }
         : { days: duration.defaultValue, months: '13', years: '1' }
     let previousUnit = validityUnit.value as ValidityUnit
     duration.max = String(validityLimits[previousUnit])
