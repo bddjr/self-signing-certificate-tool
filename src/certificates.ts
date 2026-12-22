@@ -4,11 +4,19 @@ import { CertificateError } from './errors.ts'
 import { generateKey, signer, type GeneratedAlgorithm, type IssuerAlgorithm, type Signer } from './keys.ts'
 import { createP12 } from './p12.ts'
 
+export const validityLimits = { days: 36500, months: 1199, years: 99 } as const
+export type ValidityUnit = keyof typeof validityLimits
+
+interface ValidityPeriod {
+    amount: number
+    unit: ValidityUnit
+}
+
 export interface CertificateOptions {
     /** Common name. Required for a CA; a server can use SAN alone. */
     cn: string
-    /** Requested validity in whole days, from 1 to 36500. */
-    days: number
+    /** Requested validity in whole days, calendar months, or calendar years. */
+    validity: ValidityPeriod
     curve: GeneratedAlgorithm
 }
 
@@ -43,6 +51,25 @@ export interface ServerCertificate extends CertificateResult {
 }
 
 const day = 86_400_000
+
+/** Reject an unrecognized unit or a duration outside its whole-number range. */
+export function validateValidity({ amount, unit }: ValidityPeriod) {
+    check(Object.hasOwn(validityLimits, unit), 'invalidValidityUnit')
+    const max = validityLimits[unit]
+    if (!Number.isInteger(amount) || amount < 1 || amount > max) {
+        throw new CertificateError('invalidValidity', { unit, max })
+    }
+}
+
+/** Add a validated duration in UTC, clamping missing dates to the target month's last day. */
+function validityEnd(start: number, { amount, unit }: ValidityPeriod): number {
+    if (unit === 'days') return start + amount * day
+    const end = new Date(start)
+    const date = end.getUTCDate()
+    const month = end.getUTCMonth() + amount * (unit === 'years' ? 12 : 1)
+    end.setUTCMonth(month + 1, 0)
+    return end.setUTCDate(Math.min(date, end.getUTCDate()))
+}
 
 /**
  * Encode an X.509 extension OID under 2.5.29.
@@ -220,21 +247,22 @@ export async function importCA(certFile: Bytes, keyFile: Bytes): Promise<Certifi
 function issue(options: CertificateOptions): Promise<CertificateAuthority>
 function issue(options: ServerOptions, ca: CertificateAuthority): Promise<ServerCertificate>
 async function issue(
-    { cn, days, curve, san, password = '' }: ServerOptions,
+    { cn, validity, curve, san, password = '' }: ServerOptions,
     ca?: CertificateAuthority
 ): Promise<CertificateAuthority | ServerCertificate> {
     cn = cn.trim()
     const names = ca ? parseSAN(san) : []
     check(cn || names.length, ca ? 'missingServerName' : 'missingCaName')
     check([...cn].length <= 64 && !/[\x00-\x1f\x7f]/.test(cn), 'invalidCommonName')
-    check(Number.isInteger(days) && days >= 1 && days <= 36500, 'invalidValidity')
+    validateValidity(validity)
     check(!password.includes('\0'), 'invalidPassword')
     if (ca) validCA(ca)
     const { spki, key } = await generateKey(curve)
     const subject = cn ? seq(set(seq(oid('2.5.4.3'), tag(12, utf8(cn))))) : seq()
     const id = await keyId(spki)
     const start = Math.floor(Date.now() / 1000) * 1000
-    const end = Math.min(start + days * day, ca?.end ?? Infinity)
+    const requestedEnd = validityEnd(start, validity)
+    const end = Math.min(requestedEnd, ca?.end ?? Infinity)
     check(end > start, 'caExpired')
     const issuer = ca ?? { ...await signer(spki, key), subject, id }
     const extensions = [
@@ -253,7 +281,7 @@ async function issue(
     const der = seq(tbs, issuer.signature, bits(await issuer.sign(tbs)))
     const result = { cert: pem('CERTIFICATE', der), key: pem('PRIVATE KEY', key), start, end, curve }
     if (!ca) return { ...issuer, ...result }
-    return { ...result, p12: await createP12(der, key, password), capped: end < start + days * day }
+    return { ...result, p12: await createP12(der, key, password), capped: end < requestedEnd }
 }
 
 /**

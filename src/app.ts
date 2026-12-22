@@ -1,7 +1,8 @@
 /** @file Browser UI for certificate generation, CA import, downloads and preferences. */
-import { generateCA, generateServer, importCA, parseSAN, type CertificateAuthority, type CertificateOptions, type CertificateResult } from './certificates.ts'
+import { generateCA, generateServer, importCA, parseSAN, validateValidity, validityLimits, type CertificateAuthority, type CertificateOptions, type CertificateResult, type ValidityUnit } from './certificates.ts'
 import { random, type Bytes } from './der.ts'
 import { CertificateError, describeError } from './errors.ts'
+import { outputFilename, unblockCommand } from './filenames.ts'
 import { resolveLanguage, text, type Locale, type MessageValues } from './i18n.ts'
 import type { GeneratedAlgorithm } from './keys.ts'
 
@@ -28,13 +29,16 @@ const caForm = byId<HTMLFormElement>('ca-form')
 const serverForm = byId<HTMLFormElement>('server-form')
 const caMode = field<RadioNodeList>(caForm, 'ca-mode')
 const password = field<HTMLInputElement>(serverForm, 'password')
-const serverDays = field<HTMLInputElement>(serverForm, 'days')
 const serverSAN = field<HTMLTextAreaElement>(serverForm, 'san')
 const dialog = byId<HTMLDialogElement>('curve-warning')
 const notice = byId('notice')
 
 /** PEM and PKCS#12 output held in memory under its download filename. */
 const files = new Map<string, string | Bytes>()
+const filenameInputs = new Map(Array.from(
+    document.querySelectorAll<HTMLInputElement>('[data-filename]'), input => [input.defaultValue, input]
+))
+const filenames = new Map<string, string>()
 
 /** Dynamic UI text to refresh when the language changes. */
 const liveText = new Map<HTMLElement, RenderText>()
@@ -115,7 +119,10 @@ function results(group: FormGroup, result?: DisplayResult) {
 function settings(form: HTMLFormElement): CertificateOptions {
     return {
         cn: field<HTMLInputElement>(form, 'cn').value.trim(),
-        days: field<HTMLInputElement>(form, 'days').valueAsNumber,
+        validity: {
+            amount: field<HTMLInputElement>(form, 'duration').valueAsNumber,
+            unit: field<HTMLSelectElement>(form, 'validity-unit').value as ValidityUnit
+        },
         curve: field<HTMLSelectElement>(form, 'curve').value as GeneratedAlgorithm
     }
 }
@@ -162,6 +169,19 @@ function confirmCurve(curve: string, ca: boolean): true | Promise<boolean> {
 
 for (const form of [caForm, serverForm]) {
     const curve = field<HTMLSelectElement>(form, 'curve')
+    const duration = field<HTMLInputElement>(form, 'duration')
+    const validityUnit = field<HTMLSelectElement>(form, 'validity-unit')
+    const amounts: Record<ValidityUnit, string> = form === caForm
+        ? { days: duration.defaultValue, months: '130', years: '10' }
+        : { days: duration.defaultValue, months: '13', years: '1' }
+    let previousUnit = validityUnit.value as ValidityUnit
+    duration.max = String(validityLimits[previousUnit])
+    validityUnit.addEventListener('input', () => {
+        amounts[previousUnit] = duration.value
+        previousUnit = validityUnit.value as ValidityUnit
+        duration.max = String(validityLimits[previousUnit])
+        duration.value = amounts[previousUnit]
+    })
     let previous = curve.value = 'P-384'
     const invalidate = () => form === caForm ? refreshCA() : results('server')
     curve.addEventListener('change', async () => {
@@ -174,7 +194,10 @@ for (const form of [caForm, serverForm]) {
     })
     form.addEventListener('input', event => {
         if (event.target === curve) return
-        if (event.target instanceof HTMLInputElement && event.target.type === 'file') imported = undefined
+        if (event.target instanceof HTMLInputElement) {
+            if (event.target.hasAttribute('data-filename')) return updateFilenames()
+            if (event.target.type === 'file') imported = undefined
+        }
         invalidate()
     })
     form.addEventListener('submit', event => {
@@ -257,8 +280,9 @@ async function run(server: boolean): Promise<void> {
     results('server')
     try {
         const san = serverSAN.value
-        if (server) {
-            if (!serverDays.validity.valid) throw new CertificateError('invalidValidity')
+        const options = server ? settings(serverForm) : undefined
+        if (options) {
+            validateValidity(options.validity)
             parseSAN(san)
         }
         let ca = currentCA()
@@ -268,10 +292,10 @@ async function run(server: boolean): Promise<void> {
             status(group, message(importing() ? 'checkingFiles' : 'generatingCa'))
             ca = await prepareCA()
         }
-        if (server) {
+        if (options) {
             group = 'server'
             status(group, message('signing'))
-            const issued = await generateServer(ca, { ...settings(serverForm), san, password: password.value })
+            const issued = await generateServer(ca, { ...options, san, password: password.value })
             results(group, { ...issued, updated: Date.now() })
         }
     } catch (error) {
@@ -305,11 +329,16 @@ document.addEventListener('click', async event => {
     if (!file) return
     const data = files.get(file)
     if (!data) return
-    if (action === 'download') return download(file, data)
+    const name = filenames.get(file)
+    if (action === 'download') {
+        if (name) download(name, data)
+        else filenameInputs.get(file)?.reportValidity()
+        return
+    }
     if (typeof data !== 'string') return
     try {
         await navigator.clipboard.writeText(data)
-        notify('copied', { name: file })
+        notify('copied', { name: name ?? file })
     } catch {
         notify('clipboardUnavailable')
     }
@@ -365,6 +394,38 @@ function setButtonLabel(button: HTMLElement, label: string) {
     button.setAttribute('aria-label', label)
 }
 
+/** Validate download names without discarding the generated files. */
+function updateFilenames() {
+    const entries = Array.from(filenameInputs, ([file, input]) => ({
+        file, input, name: outputFilename(input.value, file)
+    }))
+    const counts = new Map<string, number>()
+    for (const { name } of entries) {
+        if (!name) continue
+        const key = name.toLowerCase()
+        counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    filenames.clear()
+    for (const { file, input, name } of entries) {
+        const issue = !name ? 'invalidFilename' : (counts.get(name.toLowerCase()) ?? 0) > 1 ? 'duplicateFilename' : ''
+        const label = text(language, 'outputFilename', { name: file })
+        const error = issue ? text(language, issue) : ''
+        input.placeholder = file
+        input.setAttribute('aria-label', label)
+        input.setAttribute('aria-invalid', String(!!error))
+        input.title = error || label
+        input.setCustomValidity(error)
+        if (name && !error) filenames.set(file, name)
+    }
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-file]')) {
+        const { action, file } = button.dataset
+        if (!file) continue
+        const key = action === 'copy' ? 'copyFile' : 'downloadFile'
+        setButtonLabel(button, text(language, key, { name: filenames.get(file) ?? file }))
+    }
+    byId('unblock-command').textContent = unblockCommand(filenames.values())
+}
+
 /** Localize the password toggle for its current visibility state. */
 function updatePasswordLabel() {
     const key = password.type === 'text' ? 'hidePassword' : 'showPassword'
@@ -414,11 +475,7 @@ function updateLanguage() {
             if (key) node.setAttribute(attribute, text(language, key))
         }
     }
-    for (const node of document.querySelectorAll<HTMLElement>('[data-file]')) {
-        const key = node.dataset.action === 'copy' ? 'copyFile' : 'downloadFile'
-        const name = node.dataset.file
-        if (name) setButtonLabel(node, text(language, key, { name }))
-    }
+    updateFilenames()
     updatePasswordLabel()
     // Refresh the text of existing results without resetting any form state.
     for (const [node, render] of liveText) node.textContent = render(language)

@@ -5,13 +5,15 @@ import { devNull } from 'node:os'
 import test from 'node:test'
 import { createSecureContext } from 'node:tls'
 import { generateCA, generateServer, importCA, parseSAN } from '../src/certificates.ts'
+import { describeError } from '../src/errors.ts'
 
-const authority = { cn: 'Test Root', days: 3970, curve: 'P-384' }
-const server = { cn: 'Server', days: 397, curve: 'P-384', san: '', password: 'Test pass 42!' }
+const period = (amount, unit = 'days') => ({ amount, unit })
+const authority = { cn: 'Test Root', validity: period(3970), curve: 'P-384' }
+const server = { cn: 'Server', validity: period(397), curve: 'P-384', san: '', password: 'Test pass 42!' }
 const curves = { 'P-384': 'secp384r1', 'P-521': 'secp521r1' }
 const bytes = text => new TextEncoder().encode(text)
 
-function checkPair({ cert, key }, { cn, curve, days }) {
+function checkPair({ cert, key }, { cn, curve, validity }) {
     assert.match(cert, /^-----BEGIN CERTIFICATE-----/)
     assert.match(key, /^-----BEGIN PRIVATE KEY-----/)
     const x509 = new X509Certificate(cert)
@@ -19,8 +21,7 @@ function checkPair({ cert, key }, { cn, curve, days }) {
     assert.equal(x509.publicKey.asymmetricKeyDetails.namedCurve, curves[curve])
     assert.ok(x509.checkPrivateKey(createPrivateKey(key)))
     const lifetime = Date.parse(x509.validTo) - Date.parse(x509.validFrom)
-    // Allow a short backdate for clock skew.
-    assert.ok(Math.abs(lifetime - days * 86_400_000) <= 600_000)
+    assert.equal(lifetime, validity.amount * 86_400_000)
     return x509
 }
 
@@ -95,10 +96,19 @@ test('a SAN-only server certificate deduplicates equivalent DNS and IP names', a
 
 test('invalid names, validity periods and passwords are rejected', async () => {
     const ca = await generateCA(authority)
-    for (const days of [0, 1.5, 36501, NaN]) {
-        await assert.rejects(generateCA({ ...authority, days }), /validity/i)
-        await assert.rejects(generateServer(ca, { ...server, days }), /validity/i)
+    for (const [unit, max] of [['days', 36500], ['months', 1199], ['years', 99]]) {
+        for (const amount of [0, 1.5, max + 1, NaN, Infinity]) {
+            const validity = period(amount, unit)
+            const message = new RegExp(`${max} ${unit}`)
+            await assert.rejects(generateCA({ ...authority, validity }), message)
+            await assert.rejects(generateServer(ca, { ...server, validity }), message)
+        }
     }
+    await assert.rejects(generateCA({ ...authority, validity: period(1, 'weeks') }), { code: 'invalidValidityUnit' })
+    await assert.rejects(generateCA({ ...authority, validity: period(100, 'years') }), error => {
+        assert.equal(describeError(error, 'zh-CN'), '有效期只能输入 1 至 99 之间的整数（单位：年）。')
+        return true
+    })
     for (const cn of ['   ', 'a'.repeat(65), 'a\0b']) {
         await assert.rejects(generateCA({ ...authority, cn }), /common name/i)
         await assert.rejects(generateServer(ca, { ...server, cn }), /common name/i)
@@ -106,19 +116,52 @@ test('invalid names, validity periods and passwords are rejected', async () => {
     await assert.rejects(generateServer(ca, { ...server, password: 'x\0y' }), /password/i)
 })
 
+test('calendar durations clamp missing dates and preserve the UTC time', async t => {
+    let now = 0
+    t.mock.method(Date, 'now', () => now)
+    for (const [start, validity, end] of [
+        ['2027-01-31', period(1, 'months'), '2027-02-28'],
+        ['2028-01-31', period(1, 'months'), '2028-02-29'],
+        ['2028-01-31', period(2, 'months'), '2028-03-31'],
+        ['2027-12-31', period(2, 'months'), '2028-02-29'],
+        ['2028-02-29', period(1, 'years'), '2029-02-28'],
+        ['2028-02-29', period(4, 'years'), '2032-02-29'],
+        ['2096-02-29', period(4, 'years'), '2100-02-28'],
+        ['2396-02-29', period(4, 'years'), '2400-02-29']
+    ]) {
+        const time = 'T23:45:12Z'
+        now = Date.parse(start + time)
+        const ca = await generateCA({ ...authority, validity })
+        const cert = new X509Certificate(ca.cert)
+        assert.equal(Date.parse(cert.validFrom), now)
+        assert.equal(Date.parse(cert.validTo), Date.parse(end + time), `${start} + ${validity.amount} ${validity.unit}`)
+    }
+})
+
+test('a server certificate uses its own calendar duration', async t => {
+    const start = Date.UTC(2028, 0, 31, 8, 30)
+    t.mock.method(Date, 'now', () => start)
+    const ca = await generateCA({ ...authority, validity: period(2, 'years') })
+    const issued = await generateServer(ca, { ...server, validity: period(1, 'months') })
+    assert.equal(issued.capped, false)
+    const leaf = new X509Certificate(issued.cert)
+    assert.equal(Date.parse(leaf.validFrom), start)
+    assert.equal(Date.parse(leaf.validTo), Date.UTC(2028, 1, 29, 8, 30))
+})
+
 test('a reimported P-521 CA caps validity across 2050 and cannot sign after expiry', async t => {
     const start = Date.UTC(2049, 11, 31)
     const end = Date.UTC(2050, 0, 2)
     let now = start
     t.mock.method(Date, 'now', () => now)
-    const ca = await generateCA({ ...authority, curve: 'P-521', days: 2 })
+    const ca = await generateCA({ ...authority, curve: 'P-521', validity: period(2) })
     const root = new X509Certificate(ca.cert)
     assert.equal(Date.parse(root.validFrom), start)
     assert.equal(Date.parse(root.validTo), end)
 
     now = Date.UTC(2050, 0, 1)
     const imported = await importCA(bytes(ca.cert), bytes(ca.key))
-    const issued = await generateServer(imported, { ...server, days: 36500 })
+    const issued = await generateServer(imported, { ...server, validity: period(1, 'years') })
     const leaf = new X509Certificate(issued.cert)
     assert.equal(issued.capped, true)
     assert.equal(Date.parse(leaf.validFrom), now)

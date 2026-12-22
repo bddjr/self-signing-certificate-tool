@@ -1,4 +1,7 @@
 /** @file Stable certificate error codes and their English and Simplified Chinese messages. */
+import type { ValidityUnit } from './certificates.ts'
+import { labels } from './labels.ts'
+
 const fallback = [
     'Unable to read this certificate or key. Check its format and algorithm.',
     '无法读取证书或密钥。请检查文件格式和密钥算法。'
@@ -14,10 +17,14 @@ const messages = {
     caNotValid: ['CA certificate is expired or not yet valid.', 'CA 证书已过期或尚未生效。'],
     notCaCert: ['Certificate is not a CA.', '此证书不是 CA 证书。'],
     caCannotSign: ['CA key usage does not allow signing certificates.', '此 CA 证书的密钥用途不允许签发证书。'],
-    missingServerName: ['Enter a common name or SAN.', '请输入通用名称或主题备用名称（SAN）。'],
+    missingServerName: ['Enter a common name or SAN.', '请输入通用名称或证书使用者可选名称（SAN）。'],
     missingCaName: ['Enter a CA common name.', '请输入 CA 通用名称。'],
     invalidCommonName: ['Common name must be at most 64 printable characters.', '通用名称最多可包含 64 个可打印字符。'],
-    invalidValidity: ['Validity must be 1 to 36500 whole days.', '有效期必须为 1 至 36500 天，且只能输入整数。'],
+    invalidValidity: [
+        'Validity must be a whole number from 1 to {max} {unit}.',
+        '有效期只能输入 1 至 {max} 之间的整数（单位：{unit}）。'
+    ],
+    invalidValidityUnit: ['Choose a validity unit: days, months, or years.', '请选择有效期单位：天、月或年。'],
     invalidPassword: ['Password contains a null character.', '密码不能包含空字符（NUL）。'],
     caExpired: ['CA certificate has expired.', 'CA 证书已过期。'],
     missingCa: ['Missing certificate authority.', '请先生成或导入 CA 证书。'],
@@ -37,6 +44,9 @@ export type CertificateErrorCode = keyof typeof messages
 interface CertificateErrorParams {
     /** One-based line number for an invalid SAN entry. */
     line?: number
+    /** Range for the requested validity unit. */
+    max?: number
+    unit?: ValidityUnit
 }
 
 /**
@@ -44,10 +54,15 @@ interface CertificateErrorParams {
  * @param lang Interface locale; defaults to English for unsupported locales.
  */
 function messageFor(code: CertificateErrorCode, params: CertificateErrorParams, lang: string): string {
-    const text = (Object.hasOwn(messages, code) ? messages[code] : fallback)[lang === 'zh-CN' ? 1 : 0]
-    return code === 'invalidSanLine'
-        ? text.replace('{line}', Number.isSafeInteger(params?.line) ? String(params.line) : '?')
-        : text
+    const index = lang === 'zh-CN' ? 1 : 0
+    const text = (Object.hasOwn(messages, code) ? messages[code] : fallback)[index]
+    if (code === 'invalidSanLine') {
+        return text.replace('{line}', Number.isSafeInteger(params.line) ? String(params.line) : '?')
+    }
+    if (code === 'invalidValidity' && params.unit && params.max !== undefined) {
+        return text.replace('{max}', String(params.max)).replace('{unit}', labels[params.unit][index])
+    }
+    return text
 }
 
 /** A validation error with a stable code and an English message for logs and tests. */

@@ -15,7 +15,8 @@
             <img class="brand-icon" src="./favicon.svg" width="32" height="32" alt="">
             <div class="brand"><strong>SSCT</strong><code>v2.0.0</code></div>
             <a href="https://github.com/bddjr/self-signing-certificate-tool" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
-                <svg aria-hidden="true"><use href="#i-external-link"></use></svg><span>GitHub</span>
+                <!-- GitHub icon from Feather (MIT); see LICENSE.txt. -->
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg><span>GitHub</span>
             </a>
             <div class="themes" role="group" aria-label="Color theme" data-i18n-label="colorTheme">
                 <button type="button" data-theme-preference="system" aria-pressed="true" aria-label="Follow system theme" title="Follow system theme" data-i18n-label="themeSystem" data-i18n-title="themeSystem">
@@ -58,9 +59,17 @@
                         <label><span data-i18n="commonName">Common name</span> <small>CN</small>
                             <input name="cn" value="Self-Signing Certificate Tool" required>
                         </label>
-                        <label><span data-i18n="validity">Validity</span> <small data-i18n="days">days</small>
-                            <input type="number" name="days" min="1" max="36500" value="3970" required>
-                        </label>
+                        <div>
+                            <label for="ca-duration" data-i18n="validity">Validity</label>
+                            <div class="duration">
+                                <input id="ca-duration" type="number" name="duration" min="1" max="36500" value="3970" required>
+                                <select name="validity-unit" aria-label="Validity unit" data-i18n-label="validityUnit">
+                                    <option value="days" data-i18n="days" selected>days</option>
+                                    <option value="months" data-i18n="months">months</option>
+                                    <option value="years" data-i18n="years">years</option>
+                                </select>
+                            </div>
+                        </div>
                         <label><span data-i18n="keyAlgorithm">Key algorithm</span>
                             <select name="curve">
                                 <option value="P-384" data-i18n="p384" selected>P-384 (recommended)</option>
@@ -95,12 +104,14 @@
                 <section aria-label="CA files" data-i18n-label="caFiles">
                     <h3><span data-i18n="caFiles">CA files</span> <time id="ca-time"></time></h3>
                     <div>
-                        <svg aria-hidden="true"><use href="#i-file-badge"></use></svg><code>ca.crt</code>
+                        <svg aria-hidden="true"><use href="#i-file-badge"></use></svg>
+                        <input class="export-name" type="text" data-filename value="ca.crt" maxlength="120" spellcheck="false" aria-label="Filename for ca.crt">
                         <button type="button" data-file="ca.crt" data-action="copy" title="Copy ca.crt" aria-label="Copy ca.crt" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg></button>
                         <button type="button" data-file="ca.crt" data-action="download" title="Download ca.crt" aria-label="Download ca.crt" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
                     </div>
                     <div>
-                        <svg aria-hidden="true"><use href="#i-key-round"></use></svg><code>ca.key</code>
+                        <svg aria-hidden="true"><use href="#i-key-round"></use></svg>
+                        <input class="export-name" type="text" data-filename value="ca.key" maxlength="120" spellcheck="false" aria-label="Filename for ca.key">
                         <button type="button" data-file="ca.key" data-action="copy" title="Copy ca.key" aria-label="Copy ca.key" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg></button>
                         <button type="button" data-file="ca.key" data-action="download" title="Download ca.key" aria-label="Download ca.key" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
                     </div>
@@ -113,9 +124,17 @@
                         <input name="cn" value="Server">
                     </label>
                     <div class="pair">
-                        <label><span data-i18n="validity">Validity</span> <small data-i18n="days">days</small>
-                            <input type="number" name="days" min="1" max="36500" value="397" required>
-                        </label>
+                        <div>
+                            <label for="server-duration" data-i18n="validity">Validity</label>
+                            <div class="duration">
+                                <input id="server-duration" type="number" name="duration" min="1" max="36500" value="397" required>
+                                <select name="validity-unit" aria-label="Validity unit" data-i18n-label="validityUnit">
+                                    <option value="days" data-i18n="days" selected>days</option>
+                                    <option value="months" data-i18n="months">months</option>
+                                    <option value="years" data-i18n="years">years</option>
+                                </select>
+                            </div>
+                        </div>
                         <label><span data-i18n="keyAlgorithm">Key algorithm</span>
                             <select name="curve">
                                 <option value="P-384" data-i18n="p384" selected>P-384 (recommended)</option>
@@ -143,26 +162,30 @@
                 <section aria-label="Server files" data-i18n-label="serverFiles">
                     <h3><span data-i18n="serverFiles">Server files</span> <time id="server-time"></time></h3>
                     <div>
-                        <svg aria-hidden="true"><use href="#i-file-badge"></use></svg><code>server.crt</code>
+                        <svg aria-hidden="true"><use href="#i-file-badge"></use></svg>
+                        <input class="export-name" type="text" data-filename value="server.crt" maxlength="120" spellcheck="false" aria-label="Filename for server.crt">
                         <button type="button" data-file="server.crt" data-action="copy" title="Copy server.crt" aria-label="Copy server.crt" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg></button>
                         <button type="button" data-file="server.crt" data-action="download" title="Download server.crt" aria-label="Download server.crt" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
                     </div>
                     <div>
-                        <svg aria-hidden="true"><use href="#i-key-round"></use></svg><code>server.key</code>
+                        <svg aria-hidden="true"><use href="#i-key-round"></use></svg>
+                        <input class="export-name" type="text" data-filename value="server.key" maxlength="120" spellcheck="false" aria-label="Filename for server.key">
                         <button type="button" data-file="server.key" data-action="copy" title="Copy server.key" aria-label="Copy server.key" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg></button>
                         <button type="button" data-file="server.key" data-action="download" title="Download server.key" aria-label="Download server.key" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
                     </div>
                     <div>
-                        <svg aria-hidden="true"><use href="#i-lock-keyhole"></use></svg><code>server.p12</code>
+                        <svg aria-hidden="true"><use href="#i-lock-keyhole"></use></svg>
+                        <input class="export-name" type="text" data-filename value="server.p12" maxlength="120" spellcheck="false" aria-label="Filename for server.p12">
                         <button type="button" data-file="server.p12" data-action="download" title="Download server.p12" aria-label="Download server.p12" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
                     </div>
                 </section>
             </form>
         </div>
-        <details>
-            <summary data-i18n="windowsUnblock">Windows file unblocking</summary>
-            <pre><code>Unblock-File ca.crt, ca.key, server.crt, server.key, server.p12</code></pre>
-        </details>
+        <section class="unblock" aria-labelledby="unblock-title">
+            <h2 id="unblock-title" data-i18n="windowsUnblock">Windows file unblocking</h2>
+            <p data-i18n="windowsUnblockHint">If Windows blocks files you download after opening the local HTML, run this command in PowerShell from the download folder. Include only the files you downloaded.</p>
+            <pre><code id="unblock-command">Unblock-File -LiteralPath 'ca.crt', 'ca.key', 'server.crt', 'server.key', 'server.p12'</code></pre>
+        </section>
     </main>
     <div id="notice" hidden role="status"></div>
     <dialog id="curve-warning" aria-labelledby="curve-warning-title" aria-describedby="curve-warning-message">

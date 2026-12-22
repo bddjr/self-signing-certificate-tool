@@ -19,7 +19,10 @@ export const labels: Record<string, [string, string]> = {
     import: ['Import', '导入'],
     commonName: ['Common name', '通用名称'],
     validity: ['Validity', '有效期'],
+    validityUnit: ['Validity unit', '有效期单位'],
     days: ['days', '天'],
+    months: ['months', '月'],
+    years: ['years', '年'],
     keyAlgorithm: ['Key algorithm', '密钥算法'],
     p384: ['P-384 (recommended)', 'P-384（推荐）'],
     mldsa65: ['ML-DSA-65 (experimental)', 'ML-DSA-65（实验性）'],
@@ -30,12 +33,16 @@ export const labels: Record<string, [string, string]> = {
     chooseFile: ['choose file', '选择文件'],
     caFiles: ['CA files', 'CA 文件'],
     serverFiles: ['Server files', '服务器文件'],
-    subjectAltNames: ['Subject alternative names', '主题备用名称'],
+    subjectAltNames: ['Subject alternative names', '证书使用者可选名称'],
     p12Password: ['PKCS#12 password', 'PKCS#12 密码'],
     optional: ['optional', '选填'],
     randomPassword: ['Generate random password', '生成随机密码'],
     issueCertificate: ['Issue certificate', '签发证书'],
     windowsUnblock: ['Windows file unblocking', '解除 Windows 下载文件锁定'],
+    windowsUnblockHint: [
+        'If Windows blocks files you download after opening the local HTML, run this command in PowerShell from the download folder. Include only the files you downloaded.',
+        '如果双击打开本地 HTML 后遇到下载文件被锁定的问题，请在下载目录中使用 PowerShell 运行以下命令，只保留已下载的文件名。'
+    ],
     cancel: ['Cancel', '取消'],
     continue: ['Continue', '继续'],
 }

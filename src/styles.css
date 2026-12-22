@@ -45,7 +45,7 @@ header,.workspace,dialog { background: var(--paper); border-bottom: 1px solid va
 .title { justify-content: space-between; flex-wrap: wrap; margin: 25px 0 21px }
 h1 { font-size: 26px; line-height: 1.25 }
 .title span,h2 svg,section div>svg,a:hover,.status { color: var(--teal) }
-.title span,summary { font-size: 13px }
+.title span,.unblock { font-size: 13px }
 .workspace {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -66,7 +66,9 @@ h2 svg { width: 22px; height: 22px }
 .fields,#ca-build,#ca-import { display: flex; flex-direction: column; gap: 14px }
 .fields { padding: 20px 0 }
 #ca-build { flex: 1; justify-content: space-evenly }
-.pair { display: grid; grid-template-columns: minmax(102px,1fr) minmax(225px,2fr); gap: 12px }
+.pair { display: grid; grid-template-columns: minmax(174px,1fr) minmax(150px,1fr); gap: 12px }
+.duration { display: grid; grid-template-columns: minmax(0,1fr) 92px; gap: 6px }
+.duration input,.duration select { padding-inline: 8px }
 label,h3,button { font: 600 13px/1.45 system-ui,sans-serif; min-width: 0 }
 small { margin-left: 4px }
 input,select,textarea,button,.mode,.password,.drop-zone {
@@ -132,7 +134,7 @@ textarea::placeholder { color: var(--muted) }
 .mode label:has(:checked) { background: var(--paper); color: var(--teal); box-shadow: 0 1px 4px #0002 }
 .password { display: flex; padding: 0 2px; gap: 0 }
 .password input { font-family: var(--mono); margin: 0; border: 0; height: 100%; outline: none }
-button,summary,select,::file-selector-button { cursor: pointer }
+button,select,::file-selector-button { cursor: pointer }
 button { justify-content: center; border: 0; width: 35px; height: 35px; flex: none }
 button:enabled:hover { background: var(--bg); color: var(--teal) }
 button:disabled { opacity: .4; cursor: default }
@@ -146,9 +148,13 @@ button[type=submit]:enabled:hover,dialog button[value=continue]:hover { filter: 
 .status { min-height: 30px; font-size: 13px; padding-top: 6px; overflow-wrap: anywhere }
 h3 { justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px }
 section div { border-top: 1px solid var(--line); min-height: 43px }
-section code { margin-right: auto }
+.export-name { flex: 1; width: 0; height: 34px; margin: 0; padding: 4px 8px; font: 13px var(--mono) }
+.export-name[aria-invalid=true] { border-color: var(--red) }
 section button { color: var(--muted) }
-details { margin: 20px 0 40px; color: var(--muted) }
+.unblock { margin: 20px 0 40px; color: var(--muted) }
+.unblock h2 { font-size: 14px; color: var(--ink) }
+.unblock p { margin: 6px 0 }
+.unblock pre { margin: 8px 0 0 }
 pre { white-space: pre-wrap; overflow-wrap: anywhere }
 dialog { width: min(400px,92%); border: 0; border-radius: 8px; color: inherit; padding: 24px }
 dialog::backdrop { background: #0c14128c }
@@ -181,7 +187,7 @@ noscript,#init-error,[data-kind=error],[data-state=error] { color: var(--red) }
     #server-form { border-left: none; border-top: 1px solid var(--line) }
     .title { margin: 20px 0 }
     h1 { font-size: 22px }
-    input,textarea,select { font-size: 16px }
+    input,textarea,select,.export-name { font-size: 16px }
     textarea { min-height: 90px }
     button { width: 40px }
     section div { min-height: 46px }

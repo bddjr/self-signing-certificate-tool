@@ -6,7 +6,7 @@ import { generateCA, importCA } from '../src/certificates.ts'
 import { children, decode, fromFile, octet, seq } from '../src/der.ts'
 
 const { subtle } = crypto
-const ml = { cn: 'Test CA', days: 1, curve: 'ML-DSA-65' }
+const ml = { cn: 'Test CA', validity: { amount: 1, unit: 'days' }, curve: 'ML-DSA-65' }
 const supportsML = subtle.constructor.supports?.('generateKey', ml.curve)
 const bytes = value => new TextEncoder().encode(value)
 const reload = ca => importCA(bytes(ca.cert), bytes(ca.key))
