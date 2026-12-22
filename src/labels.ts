@@ -41,8 +41,8 @@ export const labels: Record<string, [string, string]> = {
     issueCertificate: ['Issue certificate', '签发证书'],
     windowsUnblock: ['Windows file unblocking', '解除 Windows 下载文件锁定'],
     windowsUnblockHint: [
-        'If Windows blocks files you download after opening the local HTML, run this command in PowerShell from the download folder. Include only the files you downloaded.',
-        '如果双击打开本地 HTML 后遇到下载文件被锁定的问题，请在下载目录中使用 PowerShell 运行以下命令，只保留已下载的文件名。'
+        'If Windows blocks a file after you download it, run this command in PowerShell from the download folder. Include only the files you downloaded.',
+        '如果下载文件后遇到文件被锁定的问题，请在下载目录中使用 PowerShell 运行以下命令，只保留已下载的文件名。'
     ],
     cancel: ['Cancel', '取消'],
     continue: ['Continue', '继续'],
