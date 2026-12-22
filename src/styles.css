@@ -39,7 +39,7 @@ svg {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-nav>svg { background: var(--teal); color: var(--paper); width: 32px; height: 32px; padding: 5px; border-radius: 7px }
+.brand-icon { display: block; flex: none }
 a { color: inherit; text-decoration: none; margin-left: auto; padding: 8px }
 header,.workspace,dialog { background: var(--paper); border-bottom: 1px solid var(--line) }
 .title { justify-content: space-between; flex-wrap: wrap; margin: 25px 0 21px }

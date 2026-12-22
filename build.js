@@ -73,7 +73,7 @@ const typecheck = spawnSync(process.execPath, [tsc, '--project', join(root, 'tsc
 if (typecheck.error) throw typecheck.error
 if (typecheck.status !== 0) process.exit(typecheck.status ?? 1)
 
-const [bundle, html, redirect, license] = await Promise.all([
+const [bundle, html, redirect, favicon, license] = await Promise.all([
 	build({
 		absWorkingDir: root,
 		entryPoints: ['src/app.ts', 'src/styles.css'],
@@ -90,11 +90,13 @@ const [bundle, html, redirect, license] = await Promise.all([
 	}),
 	readFile(join(root, 'src', 'index.html'), 'utf8'),
 	readFile(join(root, 'public', 'ssct.html')),
+	readFile(join(root, 'public', 'favicon.svg')),
 	licenses()
 ])
 const outputs = new Map(bundle.outputFiles.map(file => [basename(file.path), file.contents]))
 outputs.set('index.html', Buffer.from(page(html)))
 outputs.set('ssct.html', redirect)
+outputs.set('favicon.svg', favicon)
 outputs.set('LICENSE.txt', Buffer.from(license))
 
 await mkdir(dist, { recursive: true })
