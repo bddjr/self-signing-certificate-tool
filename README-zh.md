@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-在线使用: https&#58;//bddjr.github.io/self-signing-certificate-tool/
+在线使用: https://bddjr.github.io/self-signing-certificate-tool/
 
 在浏览器内生成自签名根证书（CA），再用它签发 HTTPS 服务器证书。密钥生成、签名和导出均在本机完成，无需上传证书、密码或私钥。适用于本地开发和私有测试环境。
 

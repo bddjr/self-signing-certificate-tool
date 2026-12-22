@@ -2,7 +2,7 @@
 
 English | [简体中文](README-zh.md)
 
-Use online: https&#58;//bddjr.github.io/self-signing-certificate-tool/
+Use online: https://bddjr.github.io/self-signing-certificate-tool/
 
 Create a self-signed root CA in your browser, then use it to issue HTTPS server certificates for local development or private test environments. Keys are generated, certificates are signed, and files are exported on your device. No certificates, passwords, or private keys are uploaded.
 
