@@ -1,38 +1,40 @@
 # Self-Signing Certificate Tool
 
-在线使用: https://bddjr.github.io/self-signing-certificate-tool/
+English | [简体中文](README-zh.md)
 
-在浏览器内生成自签名根证书（CA），再用它签发 HTTPS 服务器证书。密钥生成、签名和导出均在本机完成，无需上传证书、密码或私钥。适用于本地开发和私有测试环境。
+Use online: `https://bddjr.github.io/self-signing-certificate-tool/`
 
-## 使用
+Create a self-signed root CA in your browser, then use it to issue HTTPS server certificates for local development or private test environments. Keys are generated, certificates are signed, and files are exported on your device. No certificates, passwords, or private keys are uploaded.
 
-右上角可以选择跟随浏览器、简体中文或 English。界面会记住所选语言，切换时不影响已填写的内容或生成的证书。
+## Usage
 
-1. 新建 CA，或导入已有的 CA 证书及匹配的未加密私钥。证书和私钥都支持 PEM 与 DER 格式，可以直接拖入各自的文件选择框，也可以点击选择。新建模式下，也可直接生成服务器证书，工具会先创建 CA。
-2. 在服务器证书的 SAN 中填写实际访问地址，每行一个域名或 IP。例如本地开发可分别填写 `localhost`、`127.0.0.1` 和 `::1`。也支持 `*.example.test` 这样的通配符。
-3. 下载 `server.crt` 和 `server.key` 供服务器使用，或导出包含两者的 `server.p12`。需要复用 CA 时，请在关闭页面前备份 `ca.crt` 和 `ca.key`。
+Use the language control in the top-right corner to follow the browser's language preference or select English or Simplified Chinese. The tool remembers your choice. Switching languages does not reset the form or discard generated certificates.
 
-新页面会随机生成一份 P12 密码。下载前可用眼睛图标查看并记录，也可自行修改或清空。密码只保护 `.p12` 文件。妥善保管未加密的 `.key` 文件，尤其是 `ca.key`，持有它的人可以用此 CA 签发新证书。
+1. Generate a CA, or import an existing CA certificate and its matching unencrypted private key. Both files can be in PEM or DER format. Drag each file onto its file picker or click to select it. In Generate mode, you can also issue a server certificate directly; the tool will create the CA first.
+2. Enter the hostnames or IP addresses that clients will use to connect in the server certificate's Subject Alternative Names (SAN) field, one per line. For local development, enter `localhost`, `127.0.0.1`, and `::1` on separate lines. Wildcards such as `*.example.test` are also supported.
+3. Download `server.crt` and `server.key` for your server, or export both in `server.p12`. To reuse the CA, back up `ca.crt` and `ca.key` before closing the page.
 
-导入时会检查 CA 基本约束、有效期、签发用途和私钥是否匹配。完整信任链仍由客户端验证。客户端只应信任你自己核验过的 `ca.crt`。新签发的服务器证书到期时间不会晚于 CA。
+The tool generates a random PKCS#12 password when you open the page. Use the eye icon to view it before downloading, or change or clear it. This password protects only the `.p12` file. Keep unencrypted `.key` files private, especially `ca.key`: anyone with it can issue new certificates under your CA.
 
-## 兼容性
+When importing a CA, the tool checks its basic constraints, validity period, certificate-signing usage, and whether the private key matches. Clients still verify the full trust chain. Only trust a `ca.crt` you have verified yourself. Newly issued server certificates cannot expire after the CA.
 
-- CA 和服务器密钥默认使用 **ECDSA P-384**，不再生成或导入 P-224、P-256 密钥。Web Crypto 支持 **P-521**，但 Chrome 和 Edge 可能在 TLS 1.3 握手时拒绝使用 P-521 密钥的服务器证书。浏览器 HTTPS 建议使用 P-384。
-- **ML-DSA-65** 为实验选项。密钥生成、导入和签名优先使用原生 Web Crypto，不支持时才使用随页面附带的本地实现。请先确认服务器、客户端及证书导入工具均支持此算法。
-- PKCS#12 导出采用 PBES2、PBKDF2-HMAC-SHA256 和 AES-256-CBC，并用 HMAC-SHA256 校验完整性。[部分旧版 Windows](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/cannot-import-aes256-sha256-encrypted-pfx-certificate) 可能无法导入并误报密码错误。此时可在支持 PEM 的应用中使用单独的证书和私钥。
+## Compatibility
 
-## 证书有效期
+- CA and server keys default to **ECDSA P-384**. The tool no longer generates or imports P-224 or P-256 keys. Web Crypto supports **P-521**, but Chrome and Edge may reject server certificates with P-521 keys during a TLS 1.3 handshake. Use P-384 for browser HTTPS.
+- **ML-DSA-65** is experimental. The tool uses native Web Crypto for key generation, import, and signing when available, and falls back to a bundled offline implementation otherwise. Check that your server, clients, and certificate import tools support the algorithm before using it.
+- PKCS#12 exports use PBES2, PBKDF2-HMAC-SHA256, and AES-256-CBC, with HMAC-SHA256 for integrity. [Some older Windows versions](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/cannot-import-aes256-sha256-encrypted-pfx-certificate) may report an incorrect password when importing these files. Use the separate certificate and private key with applications that accept PEM instead.
 
-[CA/B Forum 公开信任 TLS 规则 §6.3.2](https://cabforum.org/working-groups/server/baseline-requirements/requirements/#632-certificate-operational-periods-and-key-pair-usage-periods) 对新签发的服务器证书按签发日期设上限：2026 年 3 月 15 日起 200 天，2027 年 3 月 15 日起 100 天，2029 年 3 月 15 日起 47 天。Chrome 根据验证选中的根是否属于 Chrome 根证书库来应用这项检查。
+## Certificate Validity
 
-本工具生成的是私有 CA，默认不受信任。设备明确将该 CA 配置为本地信任根后，公开信任的时长上限不适用。Safari 等使用 Apple 信任验证的平台对普通私有 CA 签发的 TLS 服务器证书通常仍限制为 **825 天**，这一上限不限制私有根证书本身。跨平台使用时可保留工具默认的 397 天。
+The [CA/B Forum Baseline Requirements, section 6.3.2](https://cabforum.org/working-groups/server/baseline-requirements/requirements/#632-certificate-operational-periods-and-key-pair-usage-periods), limit the lifetime of newly issued publicly trusted TLS server certificates: 200 days from March 15, 2026; 100 days from March 15, 2027; and 47 days from March 15, 2029. Chrome applies this check based on whether the root selected during verification belongs to the Chrome Root Store.
 
-本工具允许设置 1 至 36,500 天，签发的服务器证书不会晚于 CA 到期。能生成这么长的证书不代表每个客户端都会接受。
+CAs generated by this tool are private and are not trusted by default. The limits for publicly trusted certificates do not apply once the device explicitly trusts the CA as a local root. Safari and other clients that use Apple's trust evaluation generally still limit ordinary TLS server certificates issued by private CAs to **825 days**. This limit does not apply to the private root certificate itself. The tool's default of 397 days is suitable for cross-platform use.
 
-## 从源码构建
+The tool accepts validity periods from 1 to 36,500 days, but a server certificate cannot outlive its CA. The ability to generate a long-lived certificate does not mean every client will accept it.
 
-使用 Node.js 22.13+ 或 24，并安装 pnpm 11。持续集成使用 Node.js 24 和 pnpm 11。
+## Build From Source
+
+Use Node.js 22.13+ or 24 and pnpm 11. CI uses Node.js 24 and pnpm 11.
 
 ```sh
 git clone https://github.com/bddjr/self-signing-certificate-tool
@@ -42,10 +44,10 @@ pnpm test
 pnpm build
 ```
 
-也可以使用 npm，依次运行 `npm install`、`npm test` 和 `npm run build`。
+You can also use npm: run `npm install`, `npm test`, and `npm run build`.
 
-`src/` 中的 TypeScript 源码会在打包前严格检查类型。需要单独检查时，运行 `pnpm typecheck` 或 `npm run typecheck`。
+The build runs strict TypeScript checks on `src/` before bundling. To run those checks separately, use `pnpm typecheck` or `npm run typecheck`.
 
-构建后直接用现代浏览器打开 `dist/index.html`，可离线使用。移动或部署时保留整个 `dist/` 目录，HTML、CSS 和 JavaScript 分开存放。网页部署请使用 HTTPS 或 `localhost`，以便浏览器提供 Web Crypto。旧入口 `public/ssct.html` 会原样复制到 `dist/ssct.html`，访问时跳转到 `index.html`。
+After building, open `dist/index.html` directly in a modern browser for offline use. When moving or deploying the build, keep the entire `dist/` directory together, including the separate HTML, CSS, and JavaScript files. Use HTTPS or `localhost` when serving the site so the browser makes Web Crypto available. The legacy entry point `public/ssct.html` is copied unchanged to `dist/ssct.html` and redirects to `index.html`.
 
-构建会显示每个输出文件的大小。整个 `dist/` 目录含第三方许可及跳转页，未压缩总大小须小于 100,000 字节，达到上限时构建失败。
+The build reports the size of each output file. The entire `dist/` directory, including third-party licenses and the redirect page, must be under 100,000 bytes uncompressed. The build fails if it reaches that limit.
