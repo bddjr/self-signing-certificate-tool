@@ -6,6 +6,8 @@
 
 在浏览器内生成自签名根证书（CA），再用它签发 HTTPS 服务器证书。密钥生成、签名和导出均在本机完成，无需上传证书、密码或私钥。适用于本地开发和私有测试环境。
 
+点击「下载 HTML」保存独立网页文件 `ssct.html`，双击即可在浏览器中离线使用。
+
 ## 使用
 
 右上角可以选择跟随浏览器、简体中文或 English。界面会记住所选语言，切换时不影响已填写的内容或生成的证书。
@@ -48,6 +50,6 @@ pnpm build
 
 `src/` 中的 TypeScript 源码会在打包前严格检查类型。需要单独检查时，运行 `pnpm typecheck` 或 `npm run typecheck`。
 
-构建后直接用现代浏览器打开 `dist/index.html`，可离线使用。移动或部署时保留整个 `dist/` 目录，HTML、CSS 和 JavaScript 分开存放。网页部署请使用 HTTPS 或 `localhost`，以便浏览器提供 Web Crypto。旧入口 `public/ssct.html` 会原样复制到 `dist/ssct.html`，访问时跳转到 `index.html`。
+构建会把 HTML、CSS、JavaScript、图标和许可合并到 `dist/index.html`，可以单独移动或打开该文件。网页部署请使用 HTTPS 或 `localhost`，以便浏览器提供 Web Crypto。旧入口 `public/ssct.html` 会原样复制到 `dist/ssct.html`，访问时跳转到 `index.html`。
 
 构建会显示每个输出文件的大小。整个 `dist/` 目录含第三方许可及跳转页，未压缩总大小须小于 100,000 字节，达到上限时构建失败。

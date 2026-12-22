@@ -12,6 +12,7 @@ export const labels: Record<string, [string, string]> = {
     themeDark: ['Dark theme', '深色主题'],
     language: ['Language', '界面语言'],
     localGeneration: ['Generated locally, no network used', '本地生成，不经过网络'],
+    downloadHtml: ['Download HTML', '下载 HTML'],
     certificateAuthority: ['Certificate authority', '证书颁发机构'],
     serverCertificate: ['Server certificate', '服务器证书'],
     caSource: ['CA source', 'CA 来源'],

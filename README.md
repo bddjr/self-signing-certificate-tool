@@ -6,6 +6,8 @@ Use online: `https://bddjr.github.io/self-signing-certificate-tool/`
 
 Create a self-signed root CA in your browser, then use it to issue HTTPS server certificates for local development or private test environments. Keys are generated, certificates are signed, and files are exported on your device. No certificates, passwords, or private keys are uploaded.
 
+Select **Download HTML** to save a standalone copy named `ssct.html`. Open that file directly in a browser to use it offline.
+
 ## Usage
 
 Use the language control in the top-right corner to follow the browser's language preference or select English or Simplified Chinese. The tool remembers your choice. Switching languages does not reset the form or discard generated certificates.
@@ -48,6 +50,6 @@ You can also use npm: run `npm install`, `npm test`, and `npm run build`.
 
 The build runs strict TypeScript checks on `src/` before bundling. To run those checks separately, use `pnpm typecheck` or `npm run typecheck`.
 
-After building, open `dist/index.html` directly in a modern browser for offline use. When moving or deploying the build, keep the entire `dist/` directory together, including the separate HTML, CSS, and JavaScript files. Use HTTPS or `localhost` when serving the site so the browser makes Web Crypto available. The legacy entry point `public/ssct.html` is copied unchanged to `dist/ssct.html` and redirects to `index.html`.
+The build combines the HTML, CSS, JavaScript, icons, and licenses into `dist/index.html`. You can move or open that file on its own. Use HTTPS or `localhost` when serving the site so the browser makes Web Crypto available. The legacy entry point `public/ssct.html` is copied unchanged to `dist/ssct.html` and redirects to `index.html`.
 
 The build reports the size of each output file. The entire `dist/` directory, including third-party licenses and the redirect page, must be under 100,000 bytes uncompressed. The build fails if it reaches that limit.

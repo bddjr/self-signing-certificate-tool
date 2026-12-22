@@ -25,6 +25,16 @@ function field<T extends Element | RadioNodeList>(form: HTMLFormElement, name: s
     return control as T
 }
 
+if (location.protocol === 'file:') {
+    // The inline script runs last, before the app changes the page or accepts any input.
+    const original = '<!doctype html>\n' + document.documentElement.outerHTML
+    const offlineDownload = byId<HTMLAnchorElement>('download-html')
+    offlineDownload.addEventListener('click', event => {
+        event.preventDefault()
+        download(offlineDownload.download, original, 'text/html;charset=utf-8')
+    })
+}
+
 const caForm = byId<HTMLFormElement>('ca-form')
 const serverForm = byId<HTMLFormElement>('server-form')
 const caMode = field<RadioNodeList>(caForm, 'ca-mode')
@@ -312,10 +322,11 @@ async function run(server: boolean): Promise<void> {
  * Download in-memory output using a temporary local object URL.
  * @param name Suggested download filename.
  * @param data PEM text or binary PKCS#12 data.
+ * @param type MIME type of the file to download.
  */
-function download(name: string, data: string | Bytes) {
+function download(name: string, data: string | Bytes, type = 'application/octet-stream') {
     const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }))
+    link.href = URL.createObjectURL(new Blob([data], { type }))
     link.download = name
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 30000)

@@ -3,11 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="{{SSCT_CSP}}">
     <title data-i18n="appTitle">Self-Signing Certificate Tool</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./styles.css">
-    <script defer src="./app.js"></script>
+    <!-- SSCT_STYLES -->
 </head>
 <body>
     <header>
@@ -43,7 +42,10 @@
     <main>
         <div class="title">
             <h1 data-i18n="appTitle">Self-Signing Certificate Tool</h1>
-            <span><svg aria-hidden="true"><use href="#i-lock-keyhole"></use></svg><span data-i18n="localGeneration">Generated locally, no network used</span></span>
+            <div class="title-actions">
+                <span><svg aria-hidden="true"><use href="#i-lock-keyhole"></use></svg><span data-i18n="localGeneration">Generated locally, no network used</span></span>
+                <a id="download-html" class="offline-download" href="" download="ssct.html"><svg aria-hidden="true"><use href="#i-download"></use></svg><span data-i18n="downloadHtml">Download HTML</span></a>
+            </div>
         </div>
         <noscript>JavaScript is required for local certificate signing. <span lang="zh-CN">本地签发证书需要启用 JavaScript。</span></noscript>
         <p hidden id="init-error" role="alert"></p>
@@ -197,5 +199,6 @@
             <button value="continue" data-i18n="continue">Continue</button>
         </form>
     </dialog>
+    <!-- SSCT_SCRIPT -->
 </body>
 </html>
