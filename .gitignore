@@ -1,6 +1,7 @@
 /self-signing-certificate-tool
 /self-signing-certificate-tool.*
 /ssct-*
-dist
-node_modules
-wasm
+/dist/
+node_modules/
+/package-lock.json
+/wasm/

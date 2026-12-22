@@ -1,10 +1,19 @@
 {
   "name": "self-signing-certificate-tool",
-  "version": "0.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    "build": "node build.js",
+    "typecheck": "tsc",
+    "test": "node --experimental-strip-types --test"
+  },
   "dependencies": {
-    "html-minifier-terser": "^7.2.0"
+    "@noble/post-quantum": "0.7.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "lucide": "^0.562.0",
+    "typescript": "5.9.3"
   }
 }

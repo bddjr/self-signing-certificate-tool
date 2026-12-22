@@ -18,15 +18,15 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           check-latest: true
 
       - name: Build
         run: |
-          npm -g i pnpm
-          pnpm i
-          chmod +x build.sh
-          ./build.sh
+          npm install -g pnpm@11
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
 
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4

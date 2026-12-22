@@ -1,0 +1,202 @@
+:root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f6f3,#181b1a);
+    --paper: light-dark(white,#202422);
+    --ink: light-dark(#182521,#edf2ef);
+    --muted: light-dark(#62706d,#a7b6b1);
+    --line: light-dark(#dfe3df,#373e3c);
+    --edge: light-dark(#c6cecb,#525c58);
+    --teal: light-dark(#08665b,#7bd6c1);
+    --amber: light-dark(#945608,#ffc16a);
+    --red: light-dark(#b43321,#ff9f95);
+    --mono: "SFMono-Regular",Consolas,monospace;
+    font: 14px/1.45 system-ui,sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+}
+[data-theme=light] { color-scheme: light }
+[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body,h1,h2,h3 { margin: 0 }
+code,time,textarea { font-family: var(--mono) }
+nav,main { width: min(1056px,92%); margin: auto }
+nav,a,.brand,.language,.title,.title>span,h2,h3,button,.mode,.mode label,.themes,.password,section div,dialog form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+nav { height: 60px }
+nav strong { font-size: 17px }
+nav code,time,small { font-size: 12px; font-weight: 400; color: var(--muted) }
+svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+nav>svg { background: var(--teal); color: var(--paper); width: 32px; height: 32px; padding: 5px; border-radius: 7px }
+a { color: inherit; text-decoration: none; margin-left: auto; padding: 8px }
+header,.workspace,dialog { background: var(--paper); border-bottom: 1px solid var(--line) }
+.title { justify-content: space-between; flex-wrap: wrap; margin: 25px 0 21px }
+h1 { font-size: 26px; line-height: 1.25 }
+.title span,h2 svg,section div>svg,a:hover,.status { color: var(--teal) }
+.title span,summary { font-size: 13px }
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 2px 5px #122a2307;
+}
+.workspace form {
+    min-width: 0;
+    padding: 24px 28px 18px;
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+}
+#server-form { border-left: 1px solid var(--line) }
+h2 { font-size: 18px; gap: 10px; line-height: 1.35 }
+h2 svg { width: 22px; height: 22px }
+.fields,#ca-build,#ca-import { display: flex; flex-direction: column; gap: 14px }
+.fields { padding: 20px 0 }
+#ca-build { flex: 1; justify-content: space-evenly }
+.pair { display: grid; grid-template-columns: minmax(102px,1fr) minmax(225px,2fr); gap: 12px }
+label,h3,button { font: 600 13px/1.45 system-ui,sans-serif; min-width: 0 }
+small { margin-left: 4px }
+input,select,textarea,button,.mode,.password,.drop-zone {
+    border-radius: 6px;
+    color: inherit;
+    background: transparent;
+}
+input,select,textarea,.password {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+    margin-top: 6px;
+    padding: 7px 11px;
+    font: 400 14px/1.4 system-ui,sans-serif;
+    border: 1px solid var(--edge);
+}
+select { background: var(--paper) }
+textarea { resize: vertical; min-height: 75px; font: 13px/1.5 var(--mono) }
+textarea::placeholder { color: var(--muted) }
+.drop-zone {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    text-align: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 12px;
+    min-height: 100px;
+    color: var(--muted);
+    font-size: 13px;
+    border: 1px dashed var(--edge);
+}
+.drop-zone svg,.drop-zone b { color: var(--teal) }
+.drop-zone b { white-space: nowrap }
+.drop-zone:hover,.drop-zone.dragging,.drop-zone:focus-within {
+    background: color-mix(in srgb,var(--teal) 7%,var(--paper));
+    border-color: var(--teal);
+}
+.drop-zone.dragging { border-style: solid; box-shadow: inset 0 0 0 1px var(--teal) }
+.file-name { font-family: var(--mono); color: var(--ink); overflow-wrap: anywhere }
+.file-name:empty { display: none }
+.mode,.themes { padding: 4px; background: var(--bg); gap: 4px }
+.themes { padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 6px }
+.language {
+    position: relative;
+    justify-content: center;
+    width: 84px;
+    height: 38px;
+    gap: 4px;
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.language:hover { color: var(--teal); background: var(--bg) }
+.language [lang=zh-CN]:not(option),:root:lang(zh) .language>span[lang=en] { display: none }
+:root:lang(zh) .language>span[lang=zh-CN] { display: block }
+.mode label { flex: 1; justify-content: center; position: relative; height: 35px; border-radius: 4px; color: var(--muted) }
+.mode input,.drop-zone input,.language select { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.mode label:has(:checked) { background: var(--paper); color: var(--teal); box-shadow: 0 1px 4px #0002 }
+.password { display: flex; padding: 0 2px; gap: 0 }
+.password input { font-family: var(--mono); margin: 0; border: 0; height: 100%; outline: none }
+button,summary,select,::file-selector-button { cursor: pointer }
+button { justify-content: center; border: 0; width: 35px; height: 35px; flex: none }
+button:enabled:hover { background: var(--bg); color: var(--teal) }
+button:disabled { opacity: .4; cursor: default }
+.themes button { width: 30px; height: 30px; border-radius: 4px; color: var(--muted) }
+.themes button:hover,.themes button[aria-pressed=true] { background: var(--paper); color: var(--teal) }
+.themes button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--line) }
+.workspace button[type=submit],dialog button[value=continue] { background: var(--teal); color: var(--paper) }
+.workspace button[type=submit] { width: 100%; height: 42px; font-size: 14px }
+button[type=submit]:enabled:hover,dialog button[value=continue]:hover { filter: brightness(.86) }
+:focus-visible,.mode label:has(:focus-visible),.drop-zone:has(:focus-visible),.language:has(:focus-visible),.password:focus-within { outline: 2px solid var(--teal); outline-offset: 2px }
+.status { min-height: 30px; font-size: 13px; padding-top: 6px; overflow-wrap: anywhere }
+h3 { justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px }
+section div { border-top: 1px solid var(--line); min-height: 43px }
+section code { margin-right: auto }
+section button { color: var(--muted) }
+details { margin: 20px 0 40px; color: var(--muted) }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+dialog { width: min(400px,92%); border: 0; border-radius: 8px; color: inherit; padding: 24px }
+dialog::backdrop { background: #0c14128c }
+dialog form { justify-content: end }
+dialog button { width: auto; padding-inline: 16px }
+dialog>svg { width: 26px; height: 26px; margin-bottom: 10px }
+#notice {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--paper);
+    width: max-content;
+    max-width: 92%;
+    padding: 10px 18px;
+    overflow-wrap: anywhere;
+}
+dialog>svg,[data-kind=warning],[data-state=warning] { color: var(--amber) }
+noscript,#init-error,[data-kind=error],[data-state=error] { color: var(--red) }
+.password input[type=password]+button use+use,.password input[type=text]+button use:first-child { display: none }
+@media (max-width: 900px) {
+    .workspace form { padding: 20px }
+}
+@media (max-width: 840px) {
+    nav,main { max-width: 560px }
+    .workspace { display: block }
+    .workspace form { display: block }
+    #server-form { border-left: none; border-top: 1px solid var(--line) }
+    .title { margin: 20px 0 }
+    h1 { font-size: 22px }
+    input,textarea,select { font-size: 16px }
+    textarea { min-height: 90px }
+    button { width: 40px }
+    section div { min-height: 46px }
+}
+@media (max-width: 480px) {
+    .workspace form { padding: 16px }
+    .pair { grid-template-columns: 1fr }
+    nav { gap: 6px }
+    .brand { display: grid; gap: 0; line-height: 1.15 }
+}
+@media (max-width: 440px) {
+    nav a { padding-inline: 5px }
+    nav a span { display: none }
+}
+@media (max-width: 375px) {
+    .language { width: 65px; gap: 3px; font-size: 13px }
+    .language>svg { width: 13px; height: 13px }
+}

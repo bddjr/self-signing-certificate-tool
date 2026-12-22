@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+    <title data-i18n="appTitle">Self-Signing Certificate Tool</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./app.js"></script>
+</head>
+<body>
+    <header>
+        <nav aria-label="Tools" data-i18n-label="tools">
+            <svg aria-hidden="true"><use href="#i-shield-check"></use></svg>
+            <div class="brand"><strong>SSCT</strong><code>v2.0.0</code></div>
+            <a href="https://github.com/bddjr/self-signing-certificate-tool" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+                <svg aria-hidden="true"><use href="#i-github"></use></svg><span>GitHub</span>
+            </a>
+            <div class="themes" role="group" aria-label="Color theme" data-i18n-label="colorTheme">
+                <button type="button" data-theme-preference="system" aria-pressed="true" aria-label="Follow system theme" title="Follow system theme" data-i18n-label="themeSystem" data-i18n-title="themeSystem">
+                    <svg aria-hidden="true"><use href="#i-monitor"></use></svg>
+                </button>
+                <button type="button" data-theme-preference="light" aria-pressed="false" aria-label="Light theme" title="Light theme" data-i18n-label="themeLight" data-i18n-title="themeLight">
+                    <svg aria-hidden="true"><use href="#i-sun"></use></svg>
+                </button>
+                <button type="button" data-theme-preference="dark" aria-pressed="false" aria-label="Dark theme" title="Dark theme" data-i18n-label="themeDark" data-i18n-title="themeDark">
+                    <svg aria-hidden="true"><use href="#i-moon"></use></svg>
+                </button>
+            </div>
+            <div class="language">
+                <svg aria-hidden="true"><use href="#i-languages"></use></svg>
+                <span lang="en" aria-hidden="true">English</span><span lang="zh-CN" aria-hidden="true">中文</span>
+                <select id="language-select" aria-label="Language" title="Language" data-i18n-label="language" data-i18n-title="language">
+                    <option value="auto" selected>Follow browser (English)</option>
+                    <option value="en" lang="en">English</option>
+                    <option value="zh-CN" lang="zh-CN">简体中文</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <div class="title">
+            <h1 data-i18n="appTitle">Self-Signing Certificate Tool</h1>
+            <span><svg aria-hidden="true"><use href="#i-lock-keyhole"></use></svg><span data-i18n="localGeneration">Generated locally, no network used</span></span>
+        </div>
+        <noscript>JavaScript is required for local certificate signing. <span lang="zh-CN">本地签发证书需要启用 JavaScript。</span></noscript>
+        <p hidden id="init-error" role="alert"></p>
+        <div class="workspace">
+            <form id="ca-form" autocomplete="off" novalidate aria-labelledby="ca-title">
+                <h2 id="ca-title"><svg aria-hidden="true"><use href="#i-file-badge"></use></svg><span data-i18n="certificateAuthority">Certificate authority</span></h2>
+                <div class="fields">
+                    <div class="mode" role="radiogroup" aria-label="CA source" data-i18n-label="caSource">
+                        <label><input type="radio" name="ca-mode" value="generate" checked><svg aria-hidden="true"><use href="#i-plus"></use></svg><span data-i18n="generate">Generate</span></label>
+                        <label><input type="radio" name="ca-mode" value="import"><svg aria-hidden="true"><use href="#i-file-up"></use></svg><span data-i18n="import">Import</span></label>
+                    </div>
+                    <div id="ca-build">
+                        <label><span data-i18n="commonName">Common name</span> <small>CN</small>
+                            <input name="cn" value="Self-Signing Certificate Tool" required>
+                        </label>
+                        <label><span data-i18n="validity">Validity</span> <small data-i18n="days">days</small>
+                            <input type="number" name="days" min="1" max="36500" value="3970" required>
+                        </label>
+                        <label><span data-i18n="keyAlgorithm">Key algorithm</span>
+                            <select name="curve">
+                                <option value="P-384" data-i18n="p384" selected>P-384 (recommended)</option>
+                                <option>P-521</option>
+                                <option value="ML-DSA-65" data-i18n="mldsa65">ML-DSA-65 (experimental)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div id="ca-import" hidden>
+                        <div>
+                            <label for="ca-cert-file"><span data-i18n="caCertificate">CA certificate</span> <small>PEM / DER</small></label>
+                            <div class="drop-zone">
+                                <svg aria-hidden="true"><use href="#i-file-up"></use></svg>
+                                <span id="cert-hint"><span data-i18n="dropCert">Drop certificate here or</span> <b data-i18n="chooseFile">choose file</b></span>
+                                <span class="file-name" aria-hidden="true"></span>
+                                <input type="file" id="ca-cert-file" accept=".crt,.cer,.pem,.der" aria-describedby="cert-hint">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="ca-key-file"><span data-i18n="caPrivateKey">CA private key</span> <small>PEM / DER</small></label>
+                            <div class="drop-zone">
+                                <svg aria-hidden="true"><use href="#i-key-round"></use></svg>
+                                <span id="key-hint"><span data-i18n="dropKey">Drop private key here or</span> <b data-i18n="chooseFile">choose file</b></span>
+                                <span class="file-name" aria-hidden="true"></span>
+                                <input type="file" id="ca-key-file" accept=".key,.pem,.der" aria-describedby="key-hint">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button id="ca-submit" type="submit"><svg aria-hidden="true"><use href="#i-shield-check"></use></svg><span>Generate CA</span></button>
+                <div id="ca-status" class="status" role="status"></div>
+                <section aria-label="CA files" data-i18n-label="caFiles">
+                    <h3><span data-i18n="caFiles">CA files</span> <time id="ca-time"></time></h3>
+                    <div>
+                        <svg aria-hidden="true"><use href="#i-file-badge"></use></svg><code>ca.crt</code>
+                        <button type="button" data-file="ca.crt" data-action="copy" title="Copy ca.crt" aria-label="Copy ca.crt" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg></button>
+                        <button type="button" data-file="ca.crt" data-action="download" title="Download ca.crt" aria-label="Download ca.crt" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
+                    </div>
+                    <div>
+                        <svg aria-hidden="true"><use href="#i-key-round"></use></svg><code>ca.key</code>
+                        <button type="button" data-file="ca.key" data-action="copy" title="Copy ca.key" aria-label="Copy ca.key" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg></button>
+                        <button type="button" data-file="ca.key" data-action="download" title="Download ca.key" aria-label="Download ca.key" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
+                    </div>
+                </section>
+            </form>
+            <form id="server-form" autocomplete="off" novalidate aria-labelledby="server-title">
+                <h2 id="server-title"><svg aria-hidden="true"><use href="#i-server"></use></svg><span data-i18n="serverCertificate">Server certificate</span></h2>
+                <div class="fields">
+                    <label><span data-i18n="commonName">Common name</span> <small>CN</small>
+                        <input name="cn" value="Server">
+                    </label>
+                    <div class="pair">
+                        <label><span data-i18n="validity">Validity</span> <small data-i18n="days">days</small>
+                            <input type="number" name="days" min="1" max="36500" value="397" required>
+                        </label>
+                        <label><span data-i18n="keyAlgorithm">Key algorithm</span>
+                            <select name="curve">
+                                <option value="P-384" data-i18n="p384" selected>P-384 (recommended)</option>
+                                <option>P-521</option>
+                                <option value="ML-DSA-65" data-i18n="mldsa65">ML-DSA-65 (experimental)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label><span data-i18n="subjectAltNames">Subject alternative names</span> <small>SAN</small>
+                        <textarea name="san" rows="3" placeholder="example.com&#10;*.example.com&#10;127.0.0.1" spellcheck="false" autocapitalize="none"></textarea>
+                    </label>
+                    <div>
+                        <label for="p12-password"><span data-i18n="p12Password">PKCS#12 password</span> <small data-i18n="optional">optional</small></label>
+                        <div class="password">
+                            <input type="password" name="password" id="p12-password" autocomplete="new-password" spellcheck="false" autocapitalize="none">
+                            <button id="password-visibility" type="button" aria-label="Show password" title="Show password">
+                                <svg aria-hidden="true"><use href="#i-eye"></use><use href="#i-eye-off"></use></svg>
+                            </button>
+                            <button id="password-random" type="button" aria-label="Generate random password" title="Generate random password" data-i18n-label="randomPassword" data-i18n-title="randomPassword"><svg aria-hidden="true"><use href="#i-dice-5"></use></svg></button>
+                        </div>
+                    </div>
+                </div>
+                <button id="server-submit" type="submit"><svg aria-hidden="true"><use href="#i-file-badge"></use></svg><span data-i18n="issueCertificate">Issue certificate</span></button>
+                <div id="server-status" class="status" role="status"></div>
+                <section aria-label="Server files" data-i18n-label="serverFiles">
+                    <h3><span data-i18n="serverFiles">Server files</span> <time id="server-time"></time></h3>
+                    <div>
+                        <svg aria-hidden="true"><use href="#i-file-badge"></use></svg><code>server.crt</code>
+                        <button type="button" data-file="server.crt" data-action="copy" title="Copy server.crt" aria-label="Copy server.crt" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg></button>
+                        <button type="button" data-file="server.crt" data-action="download" title="Download server.crt" aria-label="Download server.crt" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
+                    </div>
+                    <div>
+                        <svg aria-hidden="true"><use href="#i-key-round"></use></svg><code>server.key</code>
+                        <button type="button" data-file="server.key" data-action="copy" title="Copy server.key" aria-label="Copy server.key" disabled><svg aria-hidden="true"><use href="#i-copy"></use></svg></button>
+                        <button type="button" data-file="server.key" data-action="download" title="Download server.key" aria-label="Download server.key" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
+                    </div>
+                    <div>
+                        <svg aria-hidden="true"><use href="#i-lock-keyhole"></use></svg><code>server.p12</code>
+                        <button type="button" data-file="server.p12" data-action="download" title="Download server.p12" aria-label="Download server.p12" disabled><svg aria-hidden="true"><use href="#i-download"></use></svg></button>
+                    </div>
+                </section>
+            </form>
+        </div>
+        <details>
+            <summary data-i18n="windowsUnblock">Windows file unblocking</summary>
+            <pre><code>Unblock-File ca.crt, ca.key, server.crt, server.key, server.p12</code></pre>
+        </details>
+    </main>
+    <div id="notice" hidden role="status"></div>
+    <dialog id="curve-warning" aria-labelledby="curve-warning-title" aria-describedby="curve-warning-message">
+        <svg aria-hidden="true"><use href="#i-triangle-alert"></use></svg>
+        <h2 id="curve-warning-title"></h2>
+        <p id="curve-warning-message"></p>
+        <form method="dialog">
+            <button autofocus value="cancel" data-i18n="cancel">Cancel</button>
+            <button value="continue" data-i18n="continue">Continue</button>
+        </form>
+    </dialog>
+</body>
+</html>

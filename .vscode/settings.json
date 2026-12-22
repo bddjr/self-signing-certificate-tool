@@ -1,7 +1,4 @@
 {
     "files.eol": "\n",
-    "go.toolsEnvVars": {
-        "GOOS": "js",
-        "GOARCH": "wasm"
-    }
+    "typescript.tsdk": "node_modules/typescript/lib"
 }
