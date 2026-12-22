@@ -52,4 +52,4 @@ pnpm build
 
 构建会把 HTML、CSS、JavaScript、图标和许可合并到 `dist/index.html`，可以单独移动或打开该文件。网页部署请使用 HTTPS 或 `localhost`，以便浏览器提供 Web Crypto。旧入口 `public/ssct.html` 会原样复制到 `dist/ssct.html`，访问时跳转到 `index.html`。
 
-构建会显示每个输出文件的大小。整个 `dist/` 目录含第三方许可及跳转页，未压缩总大小须小于 100,000 字节，达到上限时构建失败。
+构建会显示每个输出文件的大小。许可证已内嵌在 HTML 中，`dist/` 不再单独生成许可证文件。整个目录的未压缩大小达到 100,000 字节时，构建失败。

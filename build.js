@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('.', import.meta.url))
 const dist = join(root, 'dist')
 const resolve = createRequire(import.meta.url).resolve
 const limit = 100_000
-const legacyFiles = new Set(['app.js', 'styles.css', 'favicon.svg', 'ssct.html.br', 'ssct.html.gz'])
+const legacyFiles = new Set(['app.js', 'styles.css', 'favicon.svg', 'LICENSE.txt', 'ssct.html.br', 'ssct.html.gz'])
 
 function symbol(name) {
 	const key = name.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join('')
@@ -101,8 +101,7 @@ const styles = assets.get('styles.css')
 if (!script || !styles) throw new Error('Missing bundled JavaScript or CSS')
 const outputs = new Map([
 	['index.html', Buffer.from(standalone(html, script, styles, favicon))],
-	['ssct.html', redirect],
-	['LICENSE.txt', Buffer.from(license)]
+	['ssct.html', redirect]
 ])
 
 await mkdir(dist, { recursive: true })

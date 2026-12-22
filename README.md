@@ -52,4 +52,4 @@ The build runs strict TypeScript checks on `src/` before bundling. To run those 
 
 The build combines the HTML, CSS, JavaScript, icons, and licenses into `dist/index.html`. You can move or open that file on its own. Use HTTPS or `localhost` when serving the site so the browser makes Web Crypto available. The legacy entry point `public/ssct.html` is copied unchanged to `dist/ssct.html` and redirects to `index.html`.
 
-The build reports the size of each output file. The entire `dist/` directory, including third-party licenses and the redirect page, must be under 100,000 bytes uncompressed. The build fails if it reaches that limit.
+The build reports the size of each output file. Licenses are embedded in the HTML; there is no separate license file in `dist/`. The build fails if the directory reaches 100,000 bytes uncompressed.
